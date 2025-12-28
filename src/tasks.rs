@@ -68,10 +68,10 @@ pub fn listall_task() {
         }
     };
     println!(
-        "{:<5} | {:<20} | {:<25} | {:<9}",
+        "{:<5} | {:<50} | {:<25} | {:<9}",
         "ID", "Task", "Created At", "Status"
     );
-    println!("{}", "-".repeat(69));
+    println!("{}", "-".repeat(99));
 
     for task in tasks {
         let dt: DateTime<Local> = Local
@@ -79,7 +79,7 @@ pub fn listall_task() {
             .single()
             .expect("Invalid timestamp");
         println!(
-            "{:<5} | {:<20} | {:<25} | {:<9}",
+            "{:<5} | {:<50.50} | {:<25} | {:<9}",
             task.id,
             task.task,
             dt.format("%d-%m-%Y %H:%M:%S"),
