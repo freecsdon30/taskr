@@ -34,8 +34,22 @@ pub fn add_task(task: String, file: &File) {
 }
 
 //remove task
-pub fn remove_task(task_id: u64) {
-    println!("successfully removed task with id: {}", task_id);
+pub fn remove_task(task_id: u64, file: &File) {
+    let task_file_path = env::var("TASK_FILE_PATH").expect("Not able to locate file path for data");
+    let task_file = File::open(&task_file_path).unwrap();
+
+    let reader = BufReader::new(&task_file);
+    let mut tasks: Vec<Task> = match serde_json::from_reader(reader) {
+        Ok(t) => t,
+        Err(_) => {
+            vec![]
+        }
+    };
+    tasks.retain(|task| task.id != task_id);
+    println!("VECTOR: {:?}", tasks);
+
+    fs::write(task_file_path, "").unwrap();
+    serde_json::to_writer_pretty(file, &mut tasks).expect("Failed to write JSON");
 }
 //listall task
 pub fn listall_task() {

@@ -37,10 +37,10 @@ fn main() {
 
     match user_command {
         enums::Commands::Add { task } => tasks::add_task(task, &file),
-        enums::Commands::ListAll => tasks::listall_task(),
+        enums::Commands::List => tasks::listall_task(),
         enums::Commands::Update { id, task } => {
             tasks::update_task(id, task);
         }
-        enums::Commands::Remove { id } => tasks::remove_task(id),
+        enums::Commands::Remove { id } => tasks::remove_task(id, &file),
     }
 }
