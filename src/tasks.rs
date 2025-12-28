@@ -1,14 +1,30 @@
 use crate::models::Task;
-use std::fs::File;
+use std::env;
+use std::fs;
+use std::{fs::File, io::BufReader};
 
 //add task
 pub fn add_task(task: String, file: &File) {
-    let mut tasks: Vec<Task> = serde_json::from_reader(file).unwrap_or_else(|_| vec![]);
+    let task_file_path = env::var("TASK_FILE_PATH").expect("Not able to locate file path for data");
+    let task_file = File::open(&task_file_path).unwrap();
+
+    let reader = BufReader::new(task_file);
+    let mut tasks: Vec<Task> = match serde_json::from_reader(reader) {
+        Ok(t) => t,
+        Err(_) => {
+            vec![]
+        }
+    };
+
+    fs::write(task_file_path, "").unwrap();
+
+    let current_id = (tasks.len() as u64) + 1;
     let current_task = Task {
-        id: 34,
+        id: current_id,
         task: task,
         created_at: 2342423,
     };
+
     tasks.push(current_task);
     serde_json::to_writer_pretty(file, &tasks).expect("Failed to write JSON");
 }
