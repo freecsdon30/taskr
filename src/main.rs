@@ -24,19 +24,19 @@ fn main() {
     if let Some(parent) = data_file_path.parent() {
         fs::create_dir_all(parent).expect("Failed to create folder");
     }
-    
+
     let file = OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true) 
-            .open(data_file_path)
-            .expect("Failed to open file");
+        .read(true)
+        .write(true)
+        .create(true)
+        .open(data_file_path)
+        .expect("Failed to open file");
 
     let args = Cli::parse();
     let user_command = args.command;
 
     match user_command {
-        enums::Commands::Add { task } => tasks::add_task(task,&file),
+        enums::Commands::Add { task } => tasks::add_task(task, &file),
         enums::Commands::ListAll => tasks::listall_task(),
         enums::Commands::Update { id, task } => {
             tasks::update_task(id, task);

@@ -1,3 +1,7 @@
+use chrono::DateTime;
+use chrono::Local;
+use chrono::TimeZone;
+
 use crate::models::Task;
 use std::env;
 use std::fs;
@@ -22,19 +26,44 @@ pub fn add_task(task: String, file: &File) {
     let current_task = Task {
         id: current_id,
         task: task,
-        created_at: 2342423,
+        created_at: Local::now().timestamp(),
     };
 
     tasks.push(current_task);
     serde_json::to_writer_pretty(file, &tasks).expect("Failed to write JSON");
 }
+
 //remove task
 pub fn remove_task(task_id: u64) {
     println!("successfully removed task with id: {}", task_id);
 }
 //listall task
 pub fn listall_task() {
-    println!("showing all tasks");
+    let task_file_path = env::var("TASK_FILE_PATH").expect("Not able to locate file path for data");
+    let task_file = File::open(&task_file_path).unwrap();
+
+    let reader = BufReader::new(task_file);
+    let tasks: Vec<Task> = match serde_json::from_reader(reader) {
+        Ok(t) => t,
+        Err(_) => {
+            vec![]
+        }
+    };
+    println!("{:<5} | {:<20} | {:<25}", "ID", "Task", "Created At");
+    println!("{}", "-".repeat(60));
+
+    for task in tasks {
+        let dt: DateTime<Local> = Local
+            .timestamp_opt(task.created_at as i64, 0)
+            .single()
+            .expect("Invalid timestamp");
+        println!(
+            "{:<5} | {:<20} | {:<25}",
+            task.id,
+            task.task,
+            dt.format("%d-%m-%Y %H:%M:%S")
+        );
+    }
 }
 //update task
 pub fn update_task(task_id: u64, task: String) {
