@@ -1,9 +1,10 @@
 use clap::Subcommand;
+use crate::models::TaskStatus;
 
 #[derive(Subcommand, Clone)]
 pub enum Commands {
     Add { task: String },
     Remove { id: u64 },
-    Update { id: u64, task: String },
     List,
+    Status{id: u64, status: TaskStatus},
 }

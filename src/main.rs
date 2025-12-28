@@ -38,9 +38,7 @@ fn main() {
     match user_command {
         enums::Commands::Add { task } => tasks::add_task(task, &file),
         enums::Commands::List => tasks::listall_task(),
-        enums::Commands::Update { id, task } => {
-            tasks::update_task(id, task);
-        }
         enums::Commands::Remove { id } => tasks::remove_task(id, &file),
+        enums::Commands::Status { id, status } => tasks::update_status(id, status,&file),
     }
 }

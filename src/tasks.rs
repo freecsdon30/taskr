@@ -1,8 +1,10 @@
+use crate::models;
+use crate::models::Task;
+use crate::models::TaskStatus;
 use chrono::DateTime;
 use chrono::Local;
 use chrono::TimeZone;
 
-use crate::models::Task;
 use std::env;
 use std::fs;
 use std::{fs::File, io::BufReader};
@@ -27,10 +29,12 @@ pub fn add_task(task: String, file: &File) {
         id: current_id,
         task: task,
         created_at: Local::now().timestamp(),
+        status: TaskStatus::TODO,
     };
 
     tasks.push(current_task);
     serde_json::to_writer_pretty(file, &tasks).expect("Failed to write JSON");
+    listall_task();
 }
 
 //remove task
@@ -46,10 +50,10 @@ pub fn remove_task(task_id: u64, file: &File) {
         }
     };
     tasks.retain(|task| task.id != task_id);
-    println!("VECTOR: {:?}", tasks);
 
     fs::write(task_file_path, "").unwrap();
     serde_json::to_writer_pretty(file, &mut tasks).expect("Failed to write JSON");
+    listall_task();
 }
 //listall task
 pub fn listall_task() {
@@ -63,8 +67,11 @@ pub fn listall_task() {
             vec![]
         }
     };
-    println!("{:<5} | {:<20} | {:<25}", "ID", "Task", "Created At");
-    println!("{}", "-".repeat(60));
+    println!(
+        "{:<5} | {:<20} | {:<25} | {:<9}",
+        "ID", "Task", "Created At", "Status"
+    );
+    println!("{}", "-".repeat(66));
 
     for task in tasks {
         let dt: DateTime<Local> = Local
@@ -72,14 +79,30 @@ pub fn listall_task() {
             .single()
             .expect("Invalid timestamp");
         println!(
-            "{:<5} | {:<20} | {:<25}",
+            "{:<5} | {:<20} | {:<25} | {:<9}",
             task.id,
             task.task,
-            dt.format("%d-%m-%Y %H:%M:%S")
+            dt.format("%d-%m-%Y %H:%M:%S"),
+            format!("{:?}", task.status),
         );
     }
 }
-//update task
-pub fn update_task(task_id: u64, task: String) {
-    println!("updating task with id: {} and new desc: {}", task_id, task);
+//update status of task
+pub fn update_status(task_id: u64, new_status: models::TaskStatus, file: &File) {
+    let task_file_path = env::var("TASK_FILE_PATH").expect("Not able to locate file path for data");
+    let task_file = File::open(&task_file_path).unwrap();
+
+    let reader = BufReader::new(task_file);
+    let mut tasks: Vec<Task> = match serde_json::from_reader(reader) {
+        Ok(t) => t,
+        Err(_) => {
+            vec![]
+        }
+    };
+    fs::write(task_file_path, "").unwrap();
+    if let Some(task) = tasks.iter_mut().find(|t| t.id == task_id) {
+        task.status = new_status;
+    }
+    serde_json::to_writer_pretty(file, &mut tasks).expect("Failed to write JSON");
+    listall_task();
 }
