@@ -71,7 +71,7 @@ pub fn listall_task() {
         "{:<5} | {:<20} | {:<25} | {:<9}",
         "ID", "Task", "Created At", "Status"
     );
-    println!("{}", "-".repeat(66));
+    println!("{}", "-".repeat(69));
 
     for task in tasks {
         let dt: DateTime<Local> = Local
